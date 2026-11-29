@@ -20,6 +20,8 @@ from typing import Iterable, List, Optional
 log = logging.getLogger(__name__)
 
 # repo folder -> database file in it (the apps' default DATABASE_URL; each has a `users` table with an `email` column).
+# The dashboard's catalog (dashboard/app/config.py APPS: `repo` and `database` on each member app) is the source of truth; its
+# tests/test_catalog.py fails if this list and the catalog disagree, so a new member app is added there first and here to match.
 APP_DATABASES = {
     "lists": "gifts.db",
     "trip-planning": "trips.db",
@@ -27,6 +29,7 @@ APP_DATABASES = {
     "time-management": "tasks.db",
     "finances": "finances.db",
     "resume": "access.db",
+    "sales": "sales.db",
 }
 
 # The dashboard keeps people's first and last names in its own file (dashboard/app/people.py); read here the same way.
