@@ -1,7 +1,7 @@
 # shared-python
 
 Code the personal apps share instead of each keeping its own copy: signing in through
-Cloudflare Access, letting someone through the Access gate, telling people things, and encrypting
+Cloudflare Access, telling people things, and encrypting
 people's own API keys.
 It sits next to the apps (`~/code/personal-projects/shared-python`, and
 `/opt/apps/shared-python` on the droplet) the way `shared-assets` does for the
@@ -26,12 +26,11 @@ front-end files.
 | `shared_python.netguard` | Safe fetching of addresses people type in: public addresses only (never this machine's own network), every redirect hop checked, body capped. Use it for ANY server-side fetch of a user-supplied URL. |
 | `shared_python.csrf` | `install(app)`: refuses any POST, PUT, PATCH or DELETE the browser does not mark as coming from the app's own origin (`Sec-Fetch-Site: same-origin`; `Origin` as the fallback for old browsers). Needed because the sign-in cookie covers every subdomain and subdomains are the same site, so one app's page could otherwise change data in another. `CSRF_TRUSTED_ORIGINS` lists exact origins allowed anyway (an installed extension). Requests with no browser headers (another app calling with a service token) are left to the app's own checks. Every private app gets it through `owner_gate`; lists, trips and the dashboard install it themselves. |
 | `shared_python.owner_gate` | `install(app, admin_emails=..., dev_user_email=...)`: makes a WHOLE app private to its administrators, for apps with no accounts (every page, API route and static file; signed-out visitors go to the front door, anyone else is refused; no administrator configured = nobody in). `service_access` lets one narrow machine-to-machine call through; `public_paths` names the few files browsers fetch with no cookie (manifest, icons). |
-| `shared_python.cloudflare` | Whether an email is let through the Access gate (`is_let_in`) and adding one to the Invitees group (`allow_email`). |
 | `shared_python.notify` | Telling the administrator something needs them (ntfy / Pushover / email), and emailing a person they've been given access (`tell_given_access`) or let into the app (`tell_let_in`). |
 | `shared_python.keystore` | Encrypting a person's own API key for storage (Fernet, keyed from `KEY_ENCRYPTION_SECRET`): `encrypt`, `decrypt`, `clean`, `last4`, `scrub`. Which providers exist, how a key is checked and the table it lives in stay with each app (see trip-planning's `app/apikeys.py`). |
 
 What differs between apps is passed in by the app, never read from here: the
-administrators (`is_let_in(email, admin_emails)`), the app's name, and the links in
+administrators (`owner_gate.install(app, admin_emails=...)`), the app's name, and the links in
 emails. Each app keeps a thin `app/notify.py` and `app/auth.py` with its own wording
 and its own user table, and calls into this.
 
@@ -52,7 +51,7 @@ by the deploy workflow), so that relative path is the sibling folder in both pla
 Locally, install it into the app's venv once: `venv/bin/pip install -e ../shared-python`.
 
 ```python
-from shared_python import auth, cloudflare, keystore, notify
+from shared_python import auth, keystore, notify
 ```
 
 ## Signing in with a hosted identity provider

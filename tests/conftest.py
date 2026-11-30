@@ -13,14 +13,13 @@ from shared_python import oidc_login, settings
 @pytest.fixture(autouse=True)
 def _nothing_leaves_the_machine(monkeypatch):
     for name in (
-        "CF_API_TOKEN", "CF_ACCOUNT_ID", "CF_INVITEES_GROUP_ID", "NTFY_TOPIC", "NTFY_TOKEN",
+        "NTFY_TOPIC", "NTFY_TOKEN",
         "PUSHOVER_APP_TOKEN", "PUSHOVER_USER_KEY", "SMTP_HOST", "SMTP_USERNAME", "SMTP_PASSWORD",
         "SMTP_FROM", "NOTIFY_EMAIL", "CF_TEAM_DOMAIN", "CF_ACCESS_AUD", "KEY_ENCRYPTION_SECRET", "OIDC_ISSUER", "OIDC_JWKS_URL", "OIDC_AUDIENCE", "OIDC_COOKIE", "OIDC_CLIENT_ID", "OIDC_CLIENT_SECRET", "OIDC_COOKIE_DOMAIN", "OIDC_RETURN_HOSTS", "OIDC_LOGIN_URL", "OIDC_LOGOUT_RETURN_PATH", "SHARED_ASSETS_BASE", "CSRF_TRUSTED_ORIGINS",
     ):
         monkeypatch.setattr(settings, name, None)
     monkeypatch.setattr(settings, "ENV", "local")
     monkeypatch.setattr(oidc_login, "_discovery_cache", {})
-    monkeypatch.setattr(settings, "ACCESS_SEAT_CAP", 50)
 
     def refuse(*args, **kwargs):
         raise AssertionError(f"a test made a real network call: {args[:2]}")

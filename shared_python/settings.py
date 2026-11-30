@@ -92,15 +92,6 @@ CSRF_TRUSTED_ORIGINS = os.environ.get("CSRF_TRUSTED_ORIGINS")
 BRAND_NAME = os.environ.get("BRAND_NAME", "Brassworks")
 SHARED_ASSETS_BASE = os.environ.get("SHARED_ASSETS_BASE")
 
-# --- letting new people in (shared_python.cloudflare) ----------------------
-# The API token needs only "Access: Organizations, Identity Providers, and Groups
-# Edit". The group is the one the shared-apps Access policy allows ("Invitees").
-CF_API_TOKEN = os.environ.get("CF_API_TOKEN")
-CF_ACCOUNT_ID = os.environ.get("CF_ACCOUNT_ID")
-CF_INVITEES_GROUP_ID = os.environ.get("CF_INVITEES_GROUP_ID")
-# Cloudflare's free Access plan allows 50 people; approving past this is refused.
-ACCESS_SEAT_CAP = int_env("ACCESS_SEAT_CAP", 50)
-
 # --- people's own API keys (shared_python.keystore) -------------------------
 # Secret the saved keys are encrypted with. REQUIRED in production for saving keys
 # (without it the Profile page says saving isn't set up); never change it once keys
