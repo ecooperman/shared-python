@@ -131,7 +131,7 @@ def _sign_in_lines(to: str, open_url: Optional[str] = None, login_url: Optional[
     """For someone who has never signed in here: name the address to use, since it has to be
     the one they were let in as. Through the shared front door (Auth0) a new person gets a link that
     opens the create-an-account screen with their address filled in, and a plain link for anyone who
-    already has an account; through Cloudflare Access they are emailed a one-time PIN."""
+    already has an account; with no front door (local development) they are only told which address to use."""
     signup = create_account_url(to, open_url, login_url)
     if signup:
         sign_in = open_url or login_url or settings.OIDC_LOGIN_URL
@@ -153,11 +153,10 @@ def _sign_in_lines(to: str, open_url: Optional[str] = None, login_url: Optional[
         return lines
     return [
         "",
-        "The first time you open it you'll be asked to sign in. Enter this email address:",
+        "The first time you open it you'll be asked to sign in. Please use this email address, since it's the one you were let in as:",
         "",
         f"    {to}",
         "",
-        "and a one-time PIN will be sent to it - there is no password to set up.",
     ]
 
 
@@ -178,8 +177,7 @@ def tell_given_access(
     since they may never have used the app and can't be expected to have anything
     set up for push. `kind` ("list", "trip") and `name` say what was shared,
     `open_url` is a link straight to it (or None), `app_name` is for the wording.
-    `new_person`: they haven't signed in here before, so say how (a passkey, Google or password through the front door, or Cloudflare emailing
-    them a one-time PIN). Best effort, like notify(): a failure is logged and never
+    `new_person`: they haven't signed in here before, so say how (a passkey, Google or password through the front door). Best effort, like notify(): a failure is logged and never
     reaches the caller."""
     can = "edit" if role == "edit" else "view"
     lines = [f'{inviter_email} gave you access to the {kind} "{name}" in {app_name} - you can {can} it.']

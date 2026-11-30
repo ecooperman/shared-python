@@ -249,14 +249,14 @@ def test_the_email_to_a_new_person_names_what_was_shared_where_and_how_to_sign_i
     assert msg["To"] == "dana@example.com" and 'shared "Lisbon" with you' in msg["Subject"]
     assert 'gave you access to the trip "Lisbon" in Trip Planning - you can edit it.' in body
     assert "Open it here: https://trips.example/trip.html?id=7" in body
-    assert "\n    dana@example.com\n" in body and "one-time PIN" in body
+    assert "\n    dana@example.com\n" in body and "asked to sign in" in body
 
 
 def test_someone_who_has_signed_in_before_is_not_told_how(smtp, monkeypatch):
     _configure_smtp(monkeypatch)
     notify.tell_given_access("dana@example.com", "alice@example.com", "list", "Gifts", None, "view", False, "Lists")
     body = smtp.instances[0].log[-1][1].get_content()
-    assert "one-time PIN" not in body and "Open it here" not in body  # no link given, none shown
+    assert "asked to sign in" not in body and "Open it here" not in body  # no link given, none shown
 
 
 def test_the_administrator_alert_uses_the_apps_name_and_link(posts, monkeypatch):
@@ -286,7 +286,7 @@ def test_the_email_to_someone_let_into_the_app_says_how_to_sign_in(smtp, monkeyp
     assert msg["To"] == "dana@example.com" and msg["Subject"] == "alice@example.com invited you to Notes"
     assert "invited you to Notes, and an administrator has approved it." in body
     assert "Open it here: https://notes.example" in body
-    assert "\n    dana@example.com\n" in body and "one-time PIN" in body
+    assert "\n    dana@example.com\n" in body and "asked to sign in" in body
 
 
 def test_telling_someone_they_were_let_in_does_nothing_without_a_server_and_never_raises(smtp):
@@ -317,7 +317,7 @@ def test_through_the_front_door_a_new_person_gets_a_link_that_opens_account_crea
     assert "%2B" in parts.query  # a plus in an address is encoded, not read as a space
     assert signin == "https://lists.example.org/"  # the plain link, for anyone who already has an account
     assert "Create your account" in body and "passkey" in body and "Already have an account?" in body
-    assert "one-time PIN" not in body and "dana+x@example.com" in body
+    assert "asked to sign in" not in body and "dana+x@example.com" in body
 
 
 def test_a_new_person_shared_a_list_also_gets_it_and_comes_back_to_it(smtp, monkeypatch):
@@ -359,10 +359,10 @@ def test_apps_still_behind_cloudflare_get_no_account_link(smtp, monkeypatch):
     assert "screen_hint" not in body and "Create your account" not in body and "Open it here: https://lists.example" in body
 
 
-def test_the_pin_wording_remains_for_apps_still_behind_cloudflare(smtp, monkeypatch):
+def test_without_a_front_door_the_email_still_says_which_address_to_use(smtp, monkeypatch):
     _configure_smtp(monkeypatch)
     notify.tell_let_in("dana@example.com", "alice@example.com", "Lists", "https://lists.example")
-    assert "one-time PIN" in smtp.instances[0].log[-1][1].get_content()
+    assert "asked to sign in" in smtp.instances[0].log[-1][1].get_content()
 
 
 # --- the link that fits: whether the invited address already has an account ------------------------------------------------------
