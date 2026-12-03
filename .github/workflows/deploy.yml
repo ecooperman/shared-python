@@ -29,14 +29,22 @@ jobs:
             set -e
             cd /opt/apps/shared-python
             git pull origin main
-            # Apps import this code from this folder (an editable install), so
-            # every app that uses it has to restart to pick up a change.
-            sudo systemctl restart lists
-            sudo systemctl restart trip-planning
-            sudo systemctl restart dashboard
-            sudo systemctl restart social-planning
-            sudo systemctl restart time-management
-            sudo systemctl restart finances
-            sudo systemctl restart resume
-            # The resume admin app runs inside "resume" now; the old separate unit may or may not still exist on the droplet.
-            sudo systemctl restart resume-admin || echo "resume-admin is not a separate service any more (see DEPLOYMENT.md)"
+            # Apps import this code from this folder (an editable install), so every app that uses it has to restart to pick up
+            # a change. "Uses it" = its requirements.txt names ../shared-python; the unit is named after the folder (DEPLOYMENT.md).
+            # Found on the droplet each time, so a new app needs no line here. A folder with no unit of that name is skipped.
+            failed=""
+            for req in /opt/apps/*/requirements.txt; do
+              app="$(basename "$(dirname "$req")")"
+              [ "$app" = shared-python ] && continue
+              grep -q 'shared-python' "$req" || continue
+              if ! systemctl cat "$app.service" >/dev/null 2>&1; then
+                echo "$app uses shared-python but has no $app.service yet; skipped"
+                continue
+              fi
+              echo "restarting $app"
+              sudo -n systemctl restart "$app" || failed="$failed $app"
+            done
+            if [ -n "$failed" ]; then
+              echo "ERROR: could not restart:$failed (is each one in /etc/sudoers.d/deploy-restart?)"
+              exit 1
+            fi
